@@ -29,7 +29,8 @@ r = params['r']
 
 # Função que encontra órbitas heteroclínicas pelo método do Gómez
 def gomez_heteroclinica(mu, n_amostras, r):
-    # Identificação dos ângulos das Órbitas Heteroclínicas (onde Vx = 0)
+    
+    # Identificação dos ângulos que correspondem as Órbitas Heteroclínicas (onde Vx = 0)
     thetas_h = fu.encontrar_orbitas_heteroclinicas(mu, n_amostras, r)
 
     if len(thetas_h) > 0:
@@ -40,10 +41,6 @@ def gomez_heteroclinica(mu, n_amostras, r):
         for i, theta_val in enumerate(thetas_h):
             # Avalia o residual de Vx no corte y = 0 para este theta
             vx_res = fu.avaliar_vx_no_corte(theta_val, mu, r)
-
-            # Precisão:
-            # Filtra apenas as órbitas cujo módulo do residual de Vx seja menor que um erro
-
 
             # Condição inicial usando o theta refinado
             estado_inicial = fu.ci_WuL4(theta_val, mu, r)
@@ -105,11 +102,11 @@ def plot_orbitas(orbitas, orbitas_plotadas, theta_h):
 
     # Elementos do CRTBP
 
-    # Mass m1
+    # Massa m1
     plt.plot(mu, 0, 'ko', markersize=(1-mu)*10, label=r'$m_1$ Antiope (90)')
     plt.annotate(rf'$m_1 \approx {1- mu:.1f}$', (mu, 0), xytext=(10, 5), textcoords='offset points', fontsize=10, weight='bold',)
 
-    # Mass m2
+    # Massa m2
     plt.plot(-(1 - mu), 0, 'ko', markersize=mu*10, label=r'$m_2$ S/200 (90) 1')
     plt.annotate(rf'$m_2 \approx {mu:.1f}$', (-(1 - mu), 0), xytext=(10, 5), textcoords='offset points', fontsize=10, weight='bold',)
     

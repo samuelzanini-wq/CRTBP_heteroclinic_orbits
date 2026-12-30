@@ -1,9 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
-from scipy.optimize import brentq
 
-# Função que retorna as derivadas de um vetor de estado usando as equações diferencias do CRTBP
+# Função que retorna as derivadas de um vetor de estado usando as equações diferenciais do PR3CC
 def f(t, estado, mu):
     x, y, vx, vy = estado
 
@@ -16,7 +15,7 @@ def f(t, estado, mu):
     return np.array([vx, vy, dvxdt, dvydt])
 
 
-# 2. Condições iniciais ao redor de L4 (Gómez et al., 1988)
+# Função que cria o anel de codições iniciais
 def ci_WuL4(theta, mu, r):
     # Autovalores e parâmetros lineares em L4
     lambda2 = 1.5 * (1 - np.sqrt(1 - 3*mu*(1 - mu)))
@@ -62,10 +61,8 @@ def ci_WuL4(theta, mu, r):
 
     return np.concatenate((pos_baricentro, vel_baricentro))
 
+# Retorna o vetor de estado completo [x, y, vx, vy] no primeiro corte y = 0.
 def avaliar_vx_no_corte(theta, mu, r=1e-4):
-    """
-    Retorna o vetor de estado completo [x, y, vx, vy] no primeiro corte y = 0.
-    """
     theta = float(theta) % (2 * np.pi)
     condicao_inicial = ci_WuL4(theta, mu, r)
 
@@ -93,11 +90,8 @@ def avaliar_vx_no_corte(theta, mu, r=1e-4):
     return np.array([np.nan, np.nan, np.nan, np.nan])
 
 
+# Encontra as órbitas 1-heteroclínicas, filtrando tangências e órbitas duplicadas
 def encontrar_orbitas_heteroclinicas(mu, n_amostras=800, r=1e-4):
-    """
-    Encontra as órbitas 1-heteroclínicas filtrando tangências e duplicatas
-    diretamente no plano de Poincaré (x, vy), conforme Gómez et al. (1988).
-    """
     print(f"\nSearching for 1-Heteroclinic orbits")
     # endpoint=False evita duplicar 0 e 2*pi
     thetas_grid = np.linspace(0, 2 * np.pi, n_amostras, endpoint=False)
@@ -110,29 +104,25 @@ def encontrar_orbitas_heteroclinicas(mu, n_amostras=800, r=1e-4):
 
     for i in range(len(thetas_grid) - 1):
         v1, v2 = vxs[i], vxs[i+1]
-        t1, t2 = thetas_grid[i], thetas_grid[i+1]
 
         if not np.isnan(v1) and not np.isnan(v2) and (v1 * v2 < 0) and abs(v1 - v2) < 1.5:
-            try:
-                raiz_theta = brentq(lambda t: avaliar_vx_no_corte(t, mu, r)[2], t1, t2, xtol=1e-11)
-                estado_raiz = avaliar_vx_no_corte(raiz_theta, mu, r)
-                
-                x_corte, _, vx_res, vy_corte = estado_raiz
+            idx_melhor = i if abs(v1) < abs(v2) else i + 1
+            theta_escolhido = thetas_grid[idx_melhor]
+            estado_escolhido = estados_corte[idx_melhor]
 
-                # 1. Critério de Transversalidade de Gómez: descarta raspagens (vy ~ 0)
-                if np.isnan(vx_res) or abs(vx_res) > 1e-9 or abs(vy_corte) < 0.05:
-                    continue
+            x_corte, _, vx_res, vy_corte = estado_escolhido
 
-                # 2. Unicidade no espaço de fase (x, vy): evita órbitas sobrepostas
-                ponto_atual = np.array([x_corte, vy_corte])
-                ja_existe = any(np.linalg.norm(ponto_atual - p_exist) < 1e-3 for p_exist in pontos_poincare_unicos)
-
-                if not ja_existe:
-                    thetas_heteroclinicos.append(raiz_theta)
-                    pontos_poincare_unicos.append(ponto_atual)
-
-            except Exception:
+            # Critério de Transversalidade: descarta raspagens (vy ~ 0)
+            if np.isnan(vx_res) or abs(vy_corte) < 0.05:
                 continue
+
+            # Evita órbitas sobrepostas
+            ponto_atual = np.array([x_corte, vy_corte])
+            ja_existe = any(np.linalg.norm(ponto_atual - p_exist) < 1e-3 for p_exist in pontos_poincare_unicos)
+
+            if not ja_existe:
+                thetas_heteroclinicos.append(theta_escolhido)
+                pontos_poincare_unicos.append(ponto_atual)
 
     thetas_heteroclinicos.sort()
     

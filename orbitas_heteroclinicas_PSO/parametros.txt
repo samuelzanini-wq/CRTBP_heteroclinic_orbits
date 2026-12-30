@@ -1,6 +1,6 @@
 PROGRAMA DAS ÓRBITAS HETEROCLÍNICAS:
-Plota as órbitas heteroclínicas do PRTCC para um dado sistema
-Baseado no modelo de Gómez et al., 1988
+Plota as órbitas heteroclínicas do PR3CC para um dado sistema
+Baseado no modelo de Gómez et al., 1988 juntamente com o algoritmo do PSO
     mu: parâmetro de massa 
     n_amostras: número de pontos no anel de condições inicias (deve ser um valor inteiro).
     r: raio do anel de condições inicias
@@ -9,5 +9,5 @@ OBS: o valor do parâmetro de massa não pode ser menor do que o limite de Ruth,
 
 PARÂMETROS:
 mu = 0.465086
-n_amostras = 100
+n_amostras = 75
 r = 1e-4
